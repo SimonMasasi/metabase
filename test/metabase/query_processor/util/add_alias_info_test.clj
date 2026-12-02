@@ -40,6 +40,8 @@
            meta/metadata-provider)
          query)
         add-alias-info
+        ;; existing usage -- do not use going forward
+        #_{:clj-kondo/ignore [:deprecated-var]}
         lib/->legacy-MBQL)
     (driver/with-driver (or driver/*driver* :h2)
       (->> query
@@ -692,33 +694,35 @@
                   (-> query
                       qp.preprocess/preprocess
                       add/add-alias-info
+                      ;; existing usage -- do not use going forward
+                      #_{:clj-kondo/ignore [:deprecated-var]}
                       lib/->legacy-MBQL))))))))
 
 ;;; see also [[metabase.lib.join.util-test/desired-alias-should-respect-ref-name-test]]
 (deftest ^:parallel preserve-field-options-name-test
-  (qp.store/with-metadata-provider meta/metadata-provider
-    (driver/with-driver :h2
-      (is (=? {:source-query {:source-table (meta/id :orders)
-                              :breakout     [[:field (meta/id :orders :id) {}]]
-                              :aggregation  [[:aggregation-options
-                                              [:cum-sum [:field (meta/id :orders :id) {}]]
-                                              {:name "sum", ::add/desired-alias "sum"}]]}
-               :breakout     [[:field "ID" {:base-type :type/Integer, ::add/desired-alias "ID"}]
-                              [:field "sum" {:base-type :type/Integer, ::add/desired-alias "__cumulative_sum"}]]
-               :aggregation  [[:aggregation-options
-                               [:cum-sum [:field "sum" {:base-type :type/Integer}]]
-                               {::add/desired-alias "sum"}]]}
-              (add/add-alias-info
-               {:source-query {:source-table (meta/id :orders)
-                               :breakout     [[:field (meta/id :orders :id) nil]]
-                               :aggregation  [[:aggregation-options
-                                               [:cum-sum [:field (meta/id :orders :id) nil]]
-                                               {:name "sum"}]]}
-                :breakout     [[:field "ID" {:base-type :type/Integer}]
-                               [:field "sum" {:base-type :type/Integer, :name "__cumulative_sum"}]]
-                :aggregation  [[:aggregation-options
-                                [:cum-sum [:field "sum" {:base-type :type/Integer}]]
-                                {:name "sum"}]]}))))))
+  (driver/with-driver :h2
+    (is (=? {:query {:source-query {:source-table (meta/id :orders)
+                                    :breakout     [[:field (meta/id :orders :id) {}]]
+                                    :aggregation  [[:aggregation-options
+                                                    [:cum-sum [:field (meta/id :orders :id) {}]]
+                                                    {:name "sum", ::add/desired-alias "sum"}]]}
+                     :breakout     [[:field "ID" {:base-type :type/Integer, ::add/desired-alias "ID"}]
+                                    [:field "sum" {:base-type :type/Integer, ::add/desired-alias "__cumulative_sum"}]]
+                     :aggregation  [[:aggregation-options
+                                     [:cum-sum [:field "sum" {:base-type :type/Integer}]]
+                                     {::add/desired-alias "sum"}]]}}
+            (add-alias-info
+             {:type  :query
+              :query {:source-query {:source-table (meta/id :orders)
+                                     :breakout     [[:field (meta/id :orders :id) nil]]
+                                     :aggregation  [[:aggregation-options
+                                                     [:cum-sum [:field (meta/id :orders :id) nil]]
+                                                     {:name "sum"}]]}
+                      :breakout     [[:field "ID" {:base-type :type/Integer}]
+                                     [:field "sum" {:base-type :type/Integer, :name "__cumulative_sum"}]]
+                      :aggregation  [[:aggregation-options
+                                      [:cum-sum [:field "sum" {:base-type :type/Integer}]]
+                                      {:name "sum"}]]}})))))
 
 (deftest ^:parallel field-literals-test
   (testing "Correctly handle similar column names in nominal field literal refs (#41325)"
@@ -740,6 +744,8 @@
                                 $total]})
                     qp.preprocess/preprocess
                     add/add-alias-info
+                    ;; existing usage -- do not use going forward
+                    #_{:clj-kondo/ignore [:deprecated-var]}
                     lib/->legacy-MBQL
                     :query)))))))
 
@@ -776,6 +782,8 @@
                                      [:field "CREATED_AT_2" {:base-type :type/Date, :temporal-unit :default}]]})
                     qp.preprocess/preprocess
                     add/add-alias-info
+                    ;; existing usage -- do not use going forward
+                    #_{:clj-kondo/ignore [:deprecated-var]}
                     lib/->legacy-MBQL
                     :query)))))))
 
@@ -811,6 +819,8 @@
                   (-> query
                       qp.preprocess/preprocess
                       (add/add-alias-info {:globally-unique-join-aliases? true})
+                      ;; existing usage -- do not use going forward
+                      #_{:clj-kondo/ignore [:deprecated-var]}
                       lib/->legacy-MBQL
                       :query))))))))
 
@@ -827,8 +837,7 @@
                                                               [(lib/=
                                                                 (lib.metadata/field mp (meta/id :products :id))
                                                                 (lib.metadata/field mp (meta/id :reviews :product-id)))])
-                                             (lib/with-join-fields :all)))
-                               lib/->legacy-MBQL)
+                                             (lib/with-join-fields :all))))
                            :database-id (meta/id)
                            :name        "Products+Reviews"
                            :type        :model}]})
@@ -845,8 +854,7 @@
                                                                (m/find-first (comp #{"Price"} :display-name)))))
                                (lib/breakout $q (-> (m/find-first (comp #{"Reviews → Created At"} :display-name)
                                                                   (lib/breakoutable-columns $q))
-                                                    (lib/with-temporal-bucket :month)))
-                               (lib/->legacy-MBQL $q)))
+                                                    (lib/with-temporal-bucket :month)))))
                            :database-id (meta/id)
                            :name        "Products+Reviews Summary"
                            :type        :model}]})
@@ -881,6 +889,8 @@
           (let [preprocessed (-> query qp.preprocess/preprocess)
                 expected     (-> preprocessed
                                  add/add-alias-info
+                                 ;; existing usage -- do not use going forward
+                                 #_{:clj-kondo/ignore [:deprecated-var]}
                                  lib/->legacy-MBQL)]
             (testing ":source-query -> :source-query -> :joins"
               (is (=? [{:alias     "Reviews"
@@ -965,6 +975,8 @@
                   (-> query
                       qp.preprocess/preprocess
                       add/add-alias-info
+                      ;; existing usage -- do not use going forward
+                      #_{:clj-kondo/ignore [:deprecated-var]}
                       lib/->legacy-MBQL
                       :query))))))))
 
@@ -1374,8 +1386,7 @@
                                            (lib/join (lib/join-clause
                                                       (lib.metadata/table meta/metadata-provider (meta/id :products))
                                                       [(lib/= (lib.metadata/field meta/metadata-provider (meta/id :orders :product-id))
-                                                              (lib.metadata/field meta/metadata-provider (meta/id :products :id)))]))
-                                           lib/->legacy-MBQL)
+                                                              (lib.metadata/field meta/metadata-provider (meta/id :products :id)))])))
                         :database-id   (meta/id)
                         :name          "Orders+Products"
                         :type          :model}]})
@@ -1415,3 +1426,30 @@
               ;; Before the fix, ::add/desired-alias was nil because lib.equality/= failed
               ;; due to :inherited-temporal-unit mismatch (:minute vs :day).
               (is (some? (::add/desired-alias (second created-at-brk)))))))))))
+
+(deftest ^:parallel join-condition-on-removed-source-column-error-test
+  (testing "join condition referencing column no longer returned by joined card names column, join, and available columns (#78854)"
+    (let [card      (fn [column-name]
+                      {:id              1
+                       :dataset-query   {:type     :native
+                                         :database (meta/id)
+                                         :native   {:query (str "SELECT 1 AS " column-name)}}
+                       :result-metadata [{:base_type      :type/Integer
+                                          :database_type  "INTEGER"
+                                          :display_name   column-name
+                                          :effective_type :type/Integer
+                                          :name           column-name
+                                          :lib/source     :source/native}]})
+          mp-before (lib.tu/mock-metadata-provider meta/metadata-provider {:cards [(card "foo")]})
+          mp-after  (lib.tu/mock-metadata-provider meta/metadata-provider {:cards [(card "bar")]})
+          joined    (lib.metadata/card mp-before 1)
+          clause    (lib/join-clause joined [(lib/= (lib.metadata/field mp-before (meta/id :orders :id))
+                                                    (m/find-first #(= (:name %) "foo") (lib/join-condition-rhs-columns
+                                                                                        (lib/query mp-before (meta/table-metadata :orders))
+                                                                                        joined nil nil)))])
+          query     (-> (lib/query mp-before (meta/table-metadata :orders))
+                        (lib/join clause)
+                        (assoc :lib/metadata mp-after))]
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo
+                            #"Column \"foo\" in the condition of join \"Card 1\" does not exist in the joined source\. It may have been renamed or removed\. Available columns: bar\."
+                            (add-alias-info query))))))

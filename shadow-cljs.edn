@@ -14,6 +14,10 @@
    :output-dir "target/cljs_release/"
    :dev        {:output-dir "target/cljs_dev/"
                 :compiler-options {:reader-features #{:cljs-dev}}}
+   ;; Emit keyword constants without the full name and hash, see
+   ;; metabase.shadow.hooks/define-shadow-keyword-helpers.
+   :release    {:compiler-options {:shadow-keywords true}}
+   :build-hooks [(metabase.shadow.hooks/define-shadow-keyword-helpers)]
    :compiler-options {:reader-features #{:cljs-release}
                       :source-map      true
                       :warnings        {:fn-deprecated false}}
@@ -34,7 +38,8 @@
                 metabase.util.formatting.constants
                 metabase.util.formatting.date
                 metabase.util.markdown.image
-                metabase.util.time]}
+                metabase.util.time
+                metabase.visualization-settings.dynamic-goal-settings]}
 
   :test
   {:target           :node-test

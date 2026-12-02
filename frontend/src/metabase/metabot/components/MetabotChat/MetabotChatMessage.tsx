@@ -206,6 +206,21 @@ const FeedbackButton = forwardRef<HTMLButtonElement, FeedbackButtonProps>(
   },
 );
 
+/**
+ * Renders content beside one rendered row of a message, as the sibling before
+ * that row. `part` is absent for a user message, which is one row, and for the
+ * status row of an agent message.
+ */
+type RenderPartAside = (
+  message: MetabotMessage,
+  part?: MetabotMessagePart,
+) => ReactNode;
+
+/** Renders content for the right edge of a tool call row. */
+type RenderToolCallRightSection = (
+  part: MetabotDebugToolCallMessage,
+) => ReactNode;
+
 type AgentPartProps = {
   part: MetabotMessagePart;
   externalId?: string;
@@ -216,7 +231,9 @@ type AgentPartProps = {
   supportsReasoning: boolean;
   onInternalLinkClick?: (link: string) => void;
   onToolCallSelect?: (part: MetabotDebugToolCallMessage) => void;
+  renderToolCallRightSection?: RenderToolCallRightSection;
   size: "md" | "lg";
+  chartsAsLinks?: boolean;
 };
 
 const AgentPart = ({
@@ -229,7 +246,9 @@ const AgentPart = ({
   supportsReasoning,
   onInternalLinkClick,
   onToolCallSelect,
+  renderToolCallRightSection,
   size,
+  chartsAsLinks,
 }: AgentPartProps) =>
   match(part)
     .with({ type: "text" }, (p) => (
@@ -250,10 +269,15 @@ const AgentPart = ({
         readonly={readonly}
         conversationId={conversationId}
         size={size}
+        chartsAsLinks={chartsAsLinks}
       />
     ))
     .with({ type: "tool_call" }, (p) => (
-      <AgentToolCallPart part={p} onSelect={onToolCallSelect} />
+      <AgentToolCallPart
+        part={p}
+        onSelect={onToolCallSelect}
+        rightSection={renderToolCallRightSection?.(p)}
+      />
     ))
     .with({ type: "chain_of_thought" }, (p) => (
       <MetabotChainOfThought
@@ -282,7 +306,10 @@ interface AgentMessageProps extends Omit<FlexProps, "onCopy"> {
   onFork?: (messageId: string) => void;
   isForking?: boolean;
   onToolCallSelect?: (part: MetabotDebugToolCallMessage) => void;
+  renderPartAside?: RenderPartAside;
+  renderToolCallRightSection?: RenderToolCallRightSection;
   size: "md" | "lg";
+  chartsAsLinks?: boolean;
 }
 
 type MessageActionsProps = {
@@ -406,7 +433,10 @@ export const AgentMessage = ({
   onFork,
   isForking,
   onToolCallSelect,
+  renderPartAside,
+  renderToolCallRightSection,
   size,
+  chartsAsLinks,
   ...props
 }: AgentMessageProps) => {
   const messageId = message.externalId ?? "";
@@ -457,32 +487,39 @@ export const AgentMessage = ({
   return (
     <>
       {visibleParts.map((part, index) => (
-        <PartContainer
-          key={part.id}
-          chatRole="agent"
-          data-testid="metabot-chat-message"
-          {...props}
-        >
-          <AgentPart
-            part={part}
-            externalId={message.externalId}
-            debug={debug}
-            readonly={readonly}
-            conversationId={conversationId}
-            isStreaming={isStreaming && index === visibleParts.length - 1}
-            supportsReasoning={supportsReasoning}
-            onInternalLinkClick={onInternalLinkClick}
-            onToolCallSelect={onToolCallSelect}
-            size={size}
-          />
-          {index === actionsIndex && actions}
-        </PartContainer>
+        <Fragment key={part.id}>
+          {renderPartAside?.(message, part)}
+          <PartContainer
+            chatRole="agent"
+            data-testid="metabot-chat-message"
+            {...props}
+          >
+            <AgentPart
+              part={part}
+              externalId={message.externalId}
+              debug={debug}
+              readonly={readonly}
+              conversationId={conversationId}
+              isStreaming={isStreaming && index === visibleParts.length - 1}
+              supportsReasoning={supportsReasoning}
+              onInternalLinkClick={onInternalLinkClick}
+              onToolCallSelect={onToolCallSelect}
+              renderToolCallRightSection={renderToolCallRightSection}
+              size={size}
+              chartsAsLinks={chartsAsLinks}
+            />
+            {index === actionsIndex && actions}
+          </PartContainer>
+        </Fragment>
       ))}
       {needsStatusRow && (
-        <PartContainer chatRole="agent" data-testid="metabot-chat-message">
-          {status}
-          {showActionsInStatusRow && actions}
-        </PartContainer>
+        <>
+          {renderPartAside?.(message)}
+          <PartContainer chatRole="agent" data-testid="metabot-chat-message">
+            {status}
+            {showActionsInStatusRow && actions}
+          </PartContainer>
+        </>
       )}
     </>
   );
@@ -685,8 +722,11 @@ export const Messages = ({
   onInternalLinkClick,
   getExtraActions,
   renderAfterMessage,
+  renderPartAside,
+  renderToolCallRightSection,
   onToolCallSelect,
   size,
+  chartsAsLinks = false,
 }: {
   messages: MetabotMessage[];
   onRetryMessage?: (messageId: string) => void;
@@ -701,8 +741,12 @@ export const Messages = ({
   onInternalLinkClick?: (navigateToPath: string) => void;
   getExtraActions?: (messageId: string) => ReactNode;
   renderAfterMessage?: (message: MetabotMessage) => ReactNode;
+  renderPartAside?: RenderPartAside;
+  renderToolCallRightSection?: RenderToolCallRightSection;
   onToolCallSelect?: (message: MetabotDebugToolCallMessage) => void;
   size: "md" | "lg";
+  /** Show generated charts as links that open them, not as inline charts. */
+  chartsAsLinks?: boolean;
 }) => {
   const dispatch = useDispatch();
   const [sendToast] = useToast();
@@ -800,15 +844,21 @@ export const Messages = ({
                 onInternalLinkClick={onInternalLinkClick}
                 supportsReasoning={supportsReasoning}
                 onToolCallSelect={onToolCallSelect}
+                renderPartAside={renderPartAside}
+                renderToolCallRightSection={renderToolCallRightSection}
                 size={size}
+                chartsAsLinks={chartsAsLinks}
               />
             ) : (
-              <UserMessage
-                message={message}
-                hideActions={isDoingScience && isLastMessage}
-                extraActions={getExtraActions?.(message.id)}
-                size={size}
-              />
+              <>
+                {renderPartAside?.(message)}
+                <UserMessage
+                  message={message}
+                  hideActions={isDoingScience && isLastMessage}
+                  extraActions={getExtraActions?.(message.id)}
+                  size={size}
+                />
+              </>
             )}
             {renderAfterMessage?.(message)}
           </Fragment>
