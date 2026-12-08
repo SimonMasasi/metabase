@@ -56,8 +56,8 @@
   "Base URL to use for token checks. Hardcoded by default but for development purposes you can use a local server.
   Specify the env var `METASTORE_DEV_SERVER_URL`. If no server is defined, it uses the staging token check url."
   (let [dev-server-url          (some-> (env :metastore-dev-server-url) (str/replace #"/$" ""))
-        prod-token-check-url    "https://token-check.metabase.com"
-        staging-token-check-url "https://token-check.staging.metabase.com"]
+        prod-token-check-url    (some-> (env :metastore-dev-server-url) (str/replace #"/$" ""))
+        staging-token-check-url "http://localhost:8009"]
     ;; only enable changing the token check url during dev because we don't want people switching it out in production!
     ;; additionally, we want to be able to run e2e tests against a staging server.
     (if config/is-prod?
