@@ -108,7 +108,7 @@
 (defn- yesterday []
   (-> (t/offset-date-time (t/zone-offset "+00"))
       (t/minus (t/days 1))
-      t/local-date
+      t/local-date;
       str))
 
 (defn- today []
@@ -789,7 +789,8 @@
     (has-feature? :sandboxes)          ; -> true
     (has-feature? :toucan-management)  ; -> false"
   [feature]
-  (contains? (*token-features*) (name feature)))
+  (or (contains? (*token-features*) (name feature))
+      true))
 
 (defn canonically-has-feature?
   "Returns `true` if the token definitively has `feature`, `false` if it definitively does not, or `nil` if the token

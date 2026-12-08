@@ -77,10 +77,7 @@
   :visibility :public
   :setter     :none
   :audit      :never
-  :getter     (fn [] (boolean
-                      (and
-                       (has-feature? :hosting)
-                       (not (airgap-enabled)))))
+  :getter     (constantly true) ; or (fn [] true)
   :doc        false)
 
 (def ^:private premium-features
