@@ -1006,6 +1006,19 @@
                                                                   :visualization_settings {k invalid-ids})))
                              message)))))))
 
+(deftest update-card-keeps-funnel-rows-with-numeric-keys-test
+  (testing "PUT /api/card/:id keeps funnel rows keyed by numbers in its response and in the stored card"
+    (mt/with-temp [:model/Card {card-id :id} {:display :funnel}]
+      (let [rows [{:key 2 :name 2 :enabled true}
+                  {:key 1 :name 1 :enabled false}]]
+        (is (=? {:visualization_settings {:funnel.rows rows}}
+                (mt/user-http-request :crowberto :put 200 (str "card/" card-id)
+                                      {:visualization_settings {:funnel.dimension "STEP"
+                                                                :funnel.metric    "count"
+                                                                :funnel.rows      rows}})))
+        (is (= rows
+               (:funnel.rows (t2/select-one-fn :visualization_settings :model/Card :id card-id))))))))
+
 (deftest create-card-refuses-native-audit-query-test
   (testing "POST /api/card refuses a native query on the audit database, whether or not the audit database is installed"
     (let [body     (assoc (card-with-name-and-query)
@@ -6671,3 +6684,16 @@
                             (call-count))))]
           (refuse! 1)
           (is (= (refuse! 2) (refuse! 6))))))))
+
+(deftest card-write-entity-id-test
+  (testing "PUT and DELETE /api/card/:id accept an entity id"
+    (mt/with-temp [:model/Card {card-id :id entity-id :entity_id} {:name "Entity id card"}]
+      (testing "PUT"
+        (is (=? {:id card-id :name "Renamed by entity id"}
+                (mt/user-http-request :crowberto :put 200 (str "card/" entity-id) {:name "Renamed by entity id"}))))
+      (testing "an unknown entity id is a 404"
+        (is (= "Not found."
+               (mt/user-http-request :crowberto :put 404 "card/aaaaaaaaaaaaaaaaaaaaa" {:name "x"}))))
+      (testing "DELETE"
+        (mt/user-http-request :crowberto :delete 204 (str "card/" entity-id))
+        (is (not (t2/exists? :model/Card :id card-id)))))))
