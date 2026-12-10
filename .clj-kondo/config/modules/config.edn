@@ -3302,6 +3302,7 @@
            permissions
            premium-features
            queries
+           request
            search
            security-center
            session
@@ -4360,11 +4361,13 @@
           metabase-enterprise.data-testing.segment-api
           metabase-enterprise.data-testing.suite-api}
    :uses #{actions
+           analytics
            api
            api.eid-translation
            app-db
            audit-app
            collections
+           database-routing
            driver
            events
            lib
@@ -4600,7 +4603,8 @@
   {:team           "Metabot"
    :module-exports #{enterprise/metabot.agent-api
                      enterprise/metabot.analytics
-                     enterprise/metabot.data-complexity-score}
+                     enterprise/metabot.data-complexity-score
+                     enterprise/metabot.doctor}
    :api            #{metabase-enterprise.metabot.api metabase-enterprise.metabot.api.routes metabase-enterprise.metabot.init}
    :uses           #{api
                      app-db
@@ -4685,6 +4689,15 @@
                     :model/ModerationReview
                     :model/Table
                     :model/TableUserSettings}}
+
+  enterprise/metabot.doctor
+  {:team "Metabot"
+   :api  #{metabase-enterprise.metabot.doctor.init}
+   :uses #{api-scope
+           metabot
+           premium-features
+           util
+           util.config}}
 
   enterprise/mfa
   {:team "Security"
@@ -4865,6 +4878,7 @@
            data-apps
            documents
            events
+           global-system
            glossary
            lib.schema
            measures.schema
@@ -4911,8 +4925,7 @@
                      enterprise/search.entity-retrieval
                      enterprise/search.semantic}
    :api  #{}
-   :uses #{premium-features
-           search}}
+   :uses #{api premium-features search}}
 
   enterprise/search.embeddings
   {:team "Metabot"

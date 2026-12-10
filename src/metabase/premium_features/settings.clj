@@ -390,6 +390,10 @@
   "Should we enable AI controls (metabot permissions, scope management)?"
   :ai-controls)
 
+(define-premium-feature ^{:added "0.67.0"} enable-metabot-doctor?
+  "Should we allow superusers to troubleshoot this instance with the Metabot doctor?"
+  :metabot-doctor)
+
 (define-premium-feature ^{:added "0.62.0"} enable-schema-viewer?
   "Should we allow users to view database schemas as ER diagrams?"
   :schema-viewer)
@@ -404,69 +408,70 @@
   :visibility :internal)
 
 (defn- -token-features []
-  {:admin_security_center          true
-   :advanced_permissions           true
-   :attached_dwh                   true
-   :audit_app                      true
-   :cache_granular_controls        true
-   :cache_preemptive               true
-   :cloud_custom_smtp              true
-   :collection_cleanup             true
-   :config_text_file               true
-   :content_diagnostics            true
-   :content_translation            true
-   :content_verification           true
-   :custom-viz                     true
-   :custom-viz-available           true
-   :data-apps                      true
-   :data-complexity-score          true
-   :dashboard_subscription_filters true
-   :database_auth_providers        true
-   :database_routing               true
-   :library                        true
-   :library_retrieval              true
-   :dependencies                   true
-   :schema-viewer                  true
-   :development_mode               true
-   :disable_password_login         true
-   :email_allow_list               true
-   :email_restrict_recipients      true
-   :embedding                      true
-   :embedding_sdk                  true
-   :embedding_simple               true
-   :etl_connections                true
-   :etl_connections_pg             true
-   :hosting                        true
-   :metabot-v3                     true
-   :metabase-ai-managed            true
-   :multi-factor-auth              true
-   :offer-metabase-ai-managed      true
-   :official_collections           true
-   :query_reference_validation     true
-   :remote_sync                    true
-   :sandboxes                      true
-   :scim                           true
-   :semantic_search                true
-   :serialization                  true
-   :session-management             true
-   :session_timeout_config         true
-   :snippet_collections            true
-   :sso_google                     true
-   :sso_jwt                        true
-   :sso_ldap                       true
-   :sso_saml                       true
-   :sso_oidc                       true
-   :support-users                  true
-   :table_data_editing             true
-   :tenants                        true
-   :transforms-basic               true
-   :transforms-python              true
-   :transforms-testing             true
-   :upload_management              true
-   :workspaces                     true
-   :whitelabel                     true
-   :writable_connection            true
-   :ai_controls                    true})
+  {:admin_security_center          (security-center-enabled?)
+   :advanced_permissions           (enable-advanced-permissions?)
+   :attached_dwh                   (has-attached-dwh?)
+   :audit_app                      (enable-audit-app?)
+   :cache_granular_controls        (enable-cache-granular-controls?)
+   :cache_preemptive               (enable-preemptive-caching?)
+   :cloud_custom_smtp              (cloud-custom-smtp?)
+   :collection_cleanup             (enable-collection-cleanup?)
+   :config_text_file               (enable-config-text-file?)
+   :content_diagnostics            (enable-content-diagnostics?)
+   :content_translation            (enable-content-translation?)
+   :content_verification           (enable-content-verification?)
+   :custom-viz                     (enable-custom-viz?)
+   :custom-viz-available           (has-feature? :custom-viz)
+   :data-apps                      (enable-data-apps?)
+   :data-complexity-score          (enable-data-complexity-score?)
+   :dashboard_subscription_filters (enable-dashboard-subscription-filters?)
+   :database_auth_providers        (enable-database-auth-providers?)
+   :database_routing               (enable-database-routing?)
+   :library                        (enable-library?)
+   :library_retrieval              (enable-library-retrieval?)
+   :dependencies                   (enable-dependencies?)
+   :schema-viewer                  (enable-schema-viewer?)
+   :development_mode               (development-mode?)
+   :disable_password_login         (can-disable-password-login?)
+   :email_allow_list               (enable-email-allow-list?)
+   :email_restrict_recipients      (enable-email-restrict-recipients?)
+   :embedding                      (hide-embed-branding?)
+   :embedding_sdk                  (enable-embedding-sdk-origins?)
+   :embedding_simple               (enable-embedding-simple-feature?)
+   :etl_connections                (enable-etl-connections?)
+   :etl_connections_pg             (enable-etl-connections-pg?)
+   :hosting                        (is-hosted?)
+   :metabot-v3                     (enable-metabot-v3?)
+   :metabot-doctor                 (enable-metabot-doctor?)
+   :metabase-ai-managed            (enable-metabase-ai-managed?)
+   :multi-factor-auth              (enable-multi-factor-auth?)
+   :offer-metabase-ai-managed      (enable-offer-metabase-ai-managed?)
+   :official_collections           (enable-official-collections?)
+   :query_reference_validation     (enable-query-reference-validation?)
+   :remote_sync                    (enable-remote-sync?)
+   :sandboxes                      (enable-sandboxes?)
+   :scim                           (enable-scim?)
+   :semantic_search                (enable-semantic-search?)
+   :serialization                  (enable-serialization?)
+   :session-management             (enable-session-management?)
+   :session_timeout_config         (enable-session-timeout-config?)
+   :snippet_collections            (enable-snippet-collections?)
+   :sso_google                     (enable-sso-google?)
+   :sso_jwt                        (enable-sso-jwt?)
+   :sso_ldap                       (enable-sso-ldap?)
+   :sso_saml                       (enable-sso-saml?)
+   :sso_oidc                       (enable-sso-oidc?)
+   :support-users                  (enable-support-users?)
+   :table_data_editing             (table-data-editing?)
+   :tenants                        (enable-tenants?)
+   :transforms-basic               (enable-basic-transforms?)
+   :transforms-python              (enable-python-transforms?)
+   :transforms-testing             (enable-transform-testing?)
+   :upload_management              (enable-upload-management?)
+   :workspaces                     (enable-workspaces?)
+   :whitelabel                     (enable-whitelabeling?)
+   :writable_connection            (enable-writable-connection?)
+   :ai_controls                    (enable-ai-controls?)})
 
 (defsetting token-features
   "Features registered for this instance's token"
